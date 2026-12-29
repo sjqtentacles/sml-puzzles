@@ -2,10 +2,13 @@
 structure Puzzles :> PUZZLES =
 struct
 
+  exception Invalid of string
+
   (* ------------------------------------------------------------------ *)
   (* N-Queens: backtracking                                               *)
   fun queensSolve n =
     let
+      val () = if n < 0 then raise Invalid "queens: negative board size" else ()
       (* cols.(r) = column of queen in row r; -1 = not placed *)
       val cols = Array.array (n, ~1)
       fun safe row col =
@@ -40,6 +43,7 @@ struct
   (* Tower of Hanoi: recursive                                            *)
   fun hanoi n =
     let
+      val () = if n < 0 then raise Invalid "hanoi: negative disc count" else ()
       fun go 0 _ _ _ acc = acc
         | go k from aux toP acc =
             let val acc1 = go (k-1) from toP aux acc
@@ -50,8 +54,23 @@ struct
 
   (* ------------------------------------------------------------------ *)
   (* 15-puzzle solvability (n×n sliding puzzle, blank=0)                 *)
+  fun isBoard n perm =
+    let
+      val len = List.length perm
+      val seen = Array.array (len, false)
+      fun fresh v =
+        v >= 0 andalso v < len andalso not (Array.sub (seen, v))
+        andalso (Array.update (seen, v, true) ; true)
+    in
+      (* len = n*n, written so that a large n cannot overflow *)
+      n >= 1 andalso len mod n = 0 andalso len div n = n
+      andalso List.all fresh perm
+    end
+
   fun fifteenSolvable n perm =
     let
+      val () = if isBoard n perm then ()
+               else raise Invalid "fifteenSolvable: not a permutation of 0..n*n-1"
       val arr = Array.fromList perm
       val size = n * n
       (* Count inversions (ignoring blank) *)
@@ -81,6 +100,8 @@ struct
   (* Lights Out: GF(2) Gaussian elimination on 5×5 = 25 variables        *)
   fun lightsOutSolve lights =
     let
+      val () = if List.length lights = 25 then ()
+               else raise Invalid "lightsOutSolve: expected 25 lights"
       val n = 5
       val size = n * n   (* 25 *)
       (* Adjacency matrix A: A.(i).(j) = 1 if pressing j affects cell i *)

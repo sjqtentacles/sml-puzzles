@@ -33,6 +33,7 @@ Solution: press 15 buttons
 ## API
 
 ```sml
+exception Invalid of string   (* negative size, or a malformed board list *)
 val queensCount      : int -> int
 val queensOne        : int -> int list option
 val hanoi            : int -> (int * int) list
@@ -49,7 +50,7 @@ make test && make test-poly && make example
 
 ## Tests
 
-**11 deterministic checks**: N-Queens counts `1,0,0,2,10,4,40,92` (n=1..8), `hanoi(3)=7`, 15-puzzle solvability parity, Lights Out all-on/all-off, peg solitaire solution found.
+**27 deterministic checks**: N-Queens counts `1,0,0,2,10,4,40,92` (n=1..8), `hanoi(3)=7`, 15-puzzle solvability parity, Lights Out all-on/all-off, peg solitaire solution found, malformed arguments rejected.
 
 ## License
 

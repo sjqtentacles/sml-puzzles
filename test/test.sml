@@ -46,6 +46,31 @@ struct
       val sol0 = Puzzles.lightsOutSolve allOff
       val () = check "all-off solved by no presses" (isSome sol0)
 
+      val () = section "Invalid arguments"
+      fun invalid f = (ignore (f ()); false) handle Puzzles.Invalid _ => true | _ => false
+      fun badBoard (n, xs) = invalid (fn () => Puzzles.fifteenSolvable n xs)
+      val () = check "queensCount ~1 raises Invalid" (invalid (fn () => Puzzles.queensCount ~1))
+      val () = check "queensOne ~1 raises Invalid" (invalid (fn () => Puzzles.queensOne ~1))
+      val () = checkInt "queensCount 0 = 1 (the empty board)" (1, Puzzles.queensCount 0)
+      val () = check "15-puzzle: short list" (badBoard (2, [1,2,3]))
+      val () = check "15-puzzle: long list" (badBoard (2, [1,2,3,0,4]))
+      val () = check "15-puzzle: repeated tile" (badBoard (2, [3,3,3,0]))
+      val () = check "15-puzzle: tile out of range" (badBoard (2, [1,2,4,0]))
+      val () = check "15-puzzle: negative tile" (badBoard (2, [1,2,~3,0]))
+      val () = check "15-puzzle: n = 0" (badBoard (0, []))
+      val () = check "15-puzzle: n = ~2" (badBoard (~2, [1,2,3,0]))
+      val () = check "15-puzzle: n = 65536" (badBoard (65536, []))
+      val () = check "15-puzzle: 1x1 board is solved" (Puzzles.fifteenSolvable 1 [0])
+      val () = check "15-puzzle: 2x2 boards still judged"
+        (Puzzles.fifteenSolvable 2 [1,2,3,0] andalso not (Puzzles.fifteenSolvable 2 [2,1,3,0]))
+      fun badLights k =
+        invalid (fn () => Puzzles.lightsOutSolve (List.tabulate (k, fn _ => true)))
+      val () = check "Lights Out: 9, 24 and 26 lights"
+        (badLights 9 andalso badLights 24 andalso badLights 26)
+      val () = checkInt "hanoi 0 = no moves" (0, List.length (Puzzles.hanoi 0))
+      (* a negative disc count used to recurse until memory ran out *)
+      val () = check "hanoi ~1 raises Invalid" (invalid (fn () => Puzzles.hanoi ~1))
+
       val () = section "Peg solitaire"
       (* This is slow; just test it returns a solution or times out *)
       (* We only check the function exists and returns SOME/NONE *)
