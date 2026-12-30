@@ -1,20 +1,25 @@
 (* puzzles.sig — classic single-player combinatorial puzzles *)
 signature PUZZLES =
 sig
-  (* ---- N-Queens ---- *)
+  (* Raised on arguments that describe no board: a negative size, or a list
+     that does not have the documented shape. *)
+  exception Invalid of string
+
+  (* ---- N-Queens (n >= 0) ---- *)
   (* Count all distinct solutions for n queens on an n×n board *)
   val queensCount : int -> int
   (* One solution: list of column indices (row 0..n-1 -> column) *)
   val queensOne   : int -> int list option
 
   (* ---- Tower of Hanoi ---- *)
-  (* Return the sequence of moves (from, to) for n discs, 3 pegs *)
+  (* Return the sequence of moves (from, to) for n >= 0 discs, 3 pegs *)
   val hanoi       : int -> (int * int) list
 
   (* ---- 15-puzzle (sliding puzzle) ---- *)
   (* A permutation is solvable on an n×n board iff
      inversions + (blank_row_from_bottom * (n+1)) is even.
-     Blank is represented by 0. *)
+     Blank is represented by 0.  n >= 1, and the list must be a permutation
+     of 0..n*n-1. *)
   val fifteenSolvable : int -> int list -> bool
 
   (* ---- Lights Out ---- *)
